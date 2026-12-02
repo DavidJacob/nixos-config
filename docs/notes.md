@@ -45,6 +45,16 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
 - Optional: Famedly's Cachix binary cache (commented out in
   `hosts/work/default.nix`; needs a token in `/etc/nix/netrc`).
 
+### Jellyfin (maple)
+
+- Check once that unplugging the drive doesn't drop titles from the library
+  (scheduled library scans are meant to be off; see "Why" below).
+- Sleep isn't handled: maple still suspends after 30 minutes idle or when the
+  lid closes, which stops playback. For now: caffeine on, lid open. Revisit if
+  maple becomes a dedicated media server.
+- When maple moves to a cable, the FRITZ!Box needs a new address reservation
+  for the wired entry. The config needs no change.
+
 ### Claude Code
 
 - Frequent forced re-logins were seen. Likely causes: several Claude processes
@@ -107,6 +117,23 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   `modules/common.nix`). Home Manager doesn't have them, because the helpers
   (trash, phones, thumbnails, saved settings) run as D-Bus services that the
   system has to set up.
+- **Jellyfin behind Caddy (maple):** Caddy listens on port 80 for any name or
+  IP (`http://`) and forwards to Jellyfin on 8096, so `http://maple.fritz.box`
+  works without a port. Only port 80 is open in the firewall. A catch-all was
+  chosen over a list of names so the address keeps working when maple moves
+  from Wi-Fi to a cable (new IP). Plain HTTP is fine on the home network; Let's
+  Encrypt can't issue certificates for local names. The name comes from the
+  FRITZ!Box (`<device>.fritz.box`), which can't host custom DNS entries like
+  `home.arpa`; Avahi was skipped because the FRITZ!Box name is enough and Avahi
+  would announce maple on every network the laptop joins.
+- **Media drive at `/srv/media` (maple):** udiskie mounts drives under
+  `/run/media/david`, which only David can open, so the `jellyfin` user
+  couldn't read it. The `fileSystems` entry mounts it by UUID with `nofail` and
+  automount, so maple boots without it. The drive stays writable for David;
+  Jellyfin only has read permission. Jellyfin's libraries, accounts,
+  transcoding and scheduled tasks live in `/var/lib/jellyfin`, not in Nix. The
+  scheduled library scan is meant to be turned off there, because the drive
+  isn't always plugged in.
 - **Lid and sleep:** lid closed suspends; after 1 hour asleep it hibernates
   (swap on LVM inside LUKS, resume configured by disko). Idle: lock at 15 min,
   screens off at 15.5, suspend at 30 (`hypr/hypridle.conf`).
