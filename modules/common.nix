@@ -168,6 +168,7 @@
     ghostty
     neovim
     git unzip wget curl
+    nvd                    # shows what changed between two system generations
 
     # Hyprland desktop pieces
     hypridle               # idle -> lock -> suspend
