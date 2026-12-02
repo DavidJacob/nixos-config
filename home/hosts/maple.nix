@@ -1,5 +1,5 @@
 # home/hosts/maple.nix: David's home on maple (personal)
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [ ../common.nix ];
@@ -9,6 +9,13 @@
     signing.key = "7AF135FF74247E22";   # maple's own GPG key
   };
 
-  # The Home Manager release this machine was first set up with. Never change it.
-  home.stateVersion = "26.11";
+  home = {
+    # Personal-only apps (not on the work laptop).
+    packages = with pkgs; [
+      anki   # flashcards with spaced repetition
+    ];
+
+    # The Home Manager release this machine was first set up with. Never change it.
+    stateVersion = "26.11";
+  };
 }

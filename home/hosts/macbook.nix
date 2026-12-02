@@ -1,5 +1,5 @@
 # home/hosts/macbook.nix: David's home on the MacBook (personal)
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [ ../common.nix ];
@@ -12,6 +12,13 @@
     # signing.key = "XXXXXXXXXXXXXXXX";
   };
 
-  # The Home Manager release this machine was first set up with. Never change it.
-  home.stateVersion = "26.11";
+  home = {
+    # Personal-only apps (not on the work laptop).
+    packages = with pkgs; [
+      anki   # flashcards with spaced repetition
+    ];
+
+    # The Home Manager release this machine was first set up with. Never change it.
+    stateVersion = "26.11";
+  };
 }
