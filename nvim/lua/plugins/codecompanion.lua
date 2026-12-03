@@ -5,6 +5,14 @@ return {
     "nvim-treesitter/nvim-treesitter",
   },
   opts = {
+    display = {
+      chat = {
+        -- Don't fold the agent's thinking ("reasoning"). CodeCompanion folds
+        -- from the start of the whole reply, not the start of the thinking,
+        -- so explanations written before a command were folded away too.
+        fold_reasoning = false,
+      },
+    },
     interactions = {
       chat = {
         adapter = "claude_code",

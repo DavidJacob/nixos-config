@@ -145,6 +145,10 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   sits after the workspaces on the left (`start` in `home/noctalia.nix`) at
   its default size (220 px). The laptop still uses the shorter `clock-short`.
   A spacer doesn't help: it makes the crowded side even wider.
+- **CodeCompanion `fold_reasoning = false`:** when the agent's thinking ends,
+  CodeCompanion folds from the start of the whole reply, so explanations
+  written before a command got folded too (`zo` to read them). Thinking is
+  now left unfolded (`nvim/lua/plugins/codecompanion.lua`).
 - **Mason plus Nix in Neovim:** Mason's builds of lua_ls and marksman need
   libraries NixOS doesn't have, so those come from Nix (`mason = false`);
   everything else stays with Mason, made to work by nix-ld and the toolchains
