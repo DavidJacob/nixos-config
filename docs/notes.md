@@ -98,9 +98,16 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   `settings` set, Home Manager doesn't write `~/.config/zellij/config.kdl`.
   Once `settings` are added, that file becomes read-only, so change settings
   through Nix.
-- **orbit module disabled on work:** nixos-unstable added its own
-  `services.orbit`, which clashes with the one from fleet-nixos (pulled in by
-  famedly-nixos): "services.orbit.enable is already declared".
+- **orbit workaround removed (work, 2026-12):** nixos-unstable added its own
+  `services.orbit`, which clashed with the one from fleet-nixos (pulled in by
+  famedly-nixos): "services.orbit.enable is already declared", so
+  `hosts/work/default.nix` switched off the nixpkgs one with `disabledModules`.
+  famedly-nixos (Dec 2026) dropped fleet-nixos and now uses nixpkgs' module, so
+  that line had to go ("The option `services.orbit` does not exist"). For the
+  switch-over it was made conditional on famedly-nixos having a `fleet-nixos`
+  input, so the config worked with both lock files; removed after the update.
+  Side effects of the newer famedly-nixos: fleet-orbit 1.56.2 -> 1.55.0
+  (nixpkgs' version) and no fleet-desktop tray app.
 - **Fleet secret via systemd-creds:** orbit reads it when it starts, so the
   machine installs and boots without it; the secret never touches the repo.
 - **Work email outside the repo:** the repo is public; the address lives in

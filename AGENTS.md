@@ -143,9 +143,6 @@ those files.
 
 - `inputs.famedly-nixos.nixosModules.default`: ClamAV, Fleet/orbit, Lix as
   the Nix implementation, mandatory signed commits.
-- `hosts/work/default.nix` disables nixpkgs' own `services/monitoring/orbit.nix`
-  because it clashes with fleet-nixos's module. Remove that once famedly-nixos
-  handles it.
 - No Gen 7 profile exists in nixos-hardware yet; uses `lenovo-thinkpad` +
   `common-cpu-amd` + `common-cpu-amd-pstate` + `common-gpu-amd`.
 - YubiKey: `services.pcscd` (system) plus `~/.gnupg/scdaemon.conf` with

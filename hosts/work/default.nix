@@ -23,12 +23,6 @@
   # evaluates, so it can be checked from another machine.
   ++ lib.optional (builtins.pathExists ./hardware-configuration.nix) ./hardware-configuration.nix;
 
-  # nixos-unstable now ships its own orbit (Fleet agent) module, which clashes
-  # with the one Famedly uses from fleet-nixos ("services.orbit.enable is
-  # already declared"). Switch off the nixpkgs one so Famedly's settings apply.
-  # Remove this line once famedly-nixos handles it upstream.
-  disabledModules = [ "services/monitoring/orbit.nix" ];
-
   # ---------- Disk ----------
   # Equal to system RAM
   my.disk.swapSize = "32G";
