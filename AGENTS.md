@@ -33,6 +33,7 @@ hypr/hyprland.lua            Hyprland config, shared
 hypr/hosts/<hostname>.lua    that laptop's own screen (output, scale, position)
 nvim/                        LazyVim config
 scripts/hwinfo.sh            hardware details for a new install (run on the installer)
+scripts/update-preview.sh    `update-preview [machine]`: what a flake update would change
 INSTALL.md                   installing or reinstalling a machine with disko
 docs/notes.md                open items, history, reasons
 ```

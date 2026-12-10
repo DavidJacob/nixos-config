@@ -24,6 +24,18 @@ in
       google-chrome
       pomo            # Pomodoro timer in the terminal (github.com/Bahaaio/pomo)
       ouch            # one command for all archives: `ouch decompress file.zip`
+
+      # `update-preview [machine]`: what a flake update would change, without
+      # changing anything (see scripts/update-preview.sh). writeShellApplication
+      # turns the script into a command and checks it with shellcheck at build
+      # time. `nix` itself is deliberately not listed: the script must use the
+      # system's nix (Lix on the work laptop).
+      (writeShellApplication {
+        name = "update-preview";
+        runtimeInputs = [ jq nvd ];
+        runtimeEnv.NIXOS_CONFIG_REPO = config.my.repo;
+        text = builtins.readFile ../scripts/update-preview.sh;
+      })
     ];
 
     # ---------- Git, with commits signed by your GPG key ----------

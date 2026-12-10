@@ -37,11 +37,16 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
 - A `sysupdate` script was designed but postponed: pull, `nix flake update`,
   build into a temp dir, show `nvd diff`, ask before switching, commit and push
   only `flake.lock`, warn about kernel changes. For now: the `update` alias.
+  The preview part exists as `update-preview [machine]`
+  (`scripts/update-preview.sh`, installed by `home/common.nix`): it writes the
+  updated lock to a temp folder with `nix flake update --output-lock-file` and
+  builds with `--reference-lock-file`, so the repo's `flake.lock` is never
+  changed. Both flags were tested on Lix 2.95.4 (work). It compares with
+  `/run/current-system` on the same machine; for another machine it builds that
+  machine with the current lock as the baseline.
 
 ### Work
 
-- `disabledModules = [ "services/monitoring/orbit.nix" ]` is a workaround; see
-  "Why" below. Remove it once famedly-nixos handles the clash.
 - Optional: Famedly's Cachix binary cache (commented out in
   `hosts/work/default.nix`; needs a token in `/etc/nix/netrc`).
 
