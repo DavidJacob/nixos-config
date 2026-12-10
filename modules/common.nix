@@ -169,6 +169,7 @@
     neovim
     git unzip wget curl
     nvd                    # shows what changed between two system generations
+    jq                     # read and filter JSON, e.g. `jq . flake.lock`
 
     # Hyprland desktop pieces
     hypridle               # idle -> lock -> suspend
