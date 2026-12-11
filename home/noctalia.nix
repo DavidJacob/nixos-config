@@ -1,11 +1,12 @@
 # home/noctalia.nix: Noctalia desktop shell
 # Provides the bar, app launcher, notifications, volume/brightness popups,
 # wallpaper and colour themes. Started from hyprland.lua.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   # Official NixOS wallpapers from nixpkgs, gathered into one folder.
   # Add or remove names from the list; see pkgs.nixos-artwork.wallpapers for all.
+  # Noctalia's own default wallpaper is added to the same folder (postBuild).
   wallpapers = pkgs.symlinkJoin {
     name = "nixos-wallpapers";
     paths = with pkgs.nixos-artwork.wallpapers; [
@@ -18,9 +19,22 @@ let
       waterfall
       simple-dark-gray
     ];
+    postBuild = ''
+      ln -s ${config.programs.noctalia.package}/share/noctalia/assets/noctalia-wallpaper.png \
+        $out/share/backgrounds/nixos/noctalia-wallpaper.png
+    '';
   };
+
+  # Where the wallpapers show up in your home folder. This path never changes,
+  # unlike /nix/store/… paths, which get a new name on every update and are
+  # deleted by garbage collection once nothing uses them. Noctalia remembers
+  # the wallpaper you pick by its full path, so it has to be a stable one.
+  wallpaperDir = "${config.xdg.dataHome}/wallpapers";
 in
 {
+  # ~/.local/share/wallpapers -> the wallpaper folder in the Nix store
+  xdg.dataFile."wallpapers".source = "${wallpapers}/share/backgrounds/nixos";
+
   programs.noctalia = {
     enable = true;
 
@@ -51,8 +65,10 @@ in
         };
       };
 
-      # Wallpapers to choose from in Noctalia's wallpaper picker
-      wallpaper.directory = "${wallpapers}/share/backgrounds/nixos";
+      wallpaper = {
+        directory = wallpaperDir;                            # folder for the wallpaper picker
+        default.path = "${wallpaperDir}/noctalia-wallpaper.png";   # used until you pick another
+      };
 
       # hyprlock and hypridle handle locking. With Noctalia's lock screen on as
       # well, both would react to the same lock signal and fight over the screen.

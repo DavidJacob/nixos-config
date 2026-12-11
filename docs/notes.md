@@ -166,6 +166,13 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   transcoding and scheduled tasks live in `/var/lib/jellyfin`, not in Nix. The
   scheduled library scan is meant to be turned off there, because the drive
   isn't always plugged in.
+- **Wallpapers at `~/.local/share/wallpapers`:** Noctalia saves the chosen
+  wallpaper as a full path in `~/.local/state/noctalia/settings.toml`. That
+  used to be a `/nix/store/…noctalia-5.4.1…` path. After the update to 5.6.0,
+  garbage collection deleted it and the wallpaper went blank (December 2026).
+  `home/noctalia.nix` now links the NixOS wallpapers plus Noctalia's own
+  default into this stable folder and sets `wallpaper.default.path` there, so
+  saved paths survive updates.
 - **Lid and sleep:** lid closed suspends; after 1 hour asleep it hibernates
   (swap on LVM inside LUKS, resume configured by disko). Idle: lock at 15 min,
   screens off at 15.5, suspend at 30 (`hypr/hypridle.conf`).
