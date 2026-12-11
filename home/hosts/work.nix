@@ -23,6 +23,20 @@
         skipLatestRevCheck = true;
       };
     };
+
+    # Make `use devenv` work in any project's .envrc. devenv's direnv functions
+    # come from `devenv direnvrc`; projects made by `devenv init` load them in
+    # their own .envrc, but some only say `use devenv`. They aren't loaded for
+    # every project, because three helpers have the same names as nix-direnv's
+    # (used by `use flake`). This stub loads the real ones only when a project
+    # calls `use devenv`: direnv runs each .envrc in its own bash, so other
+    # projects are unaffected. The real use_devenv then replaces this stub.
+    direnv.stdlib = ''
+      use_devenv() {
+        eval "$(devenv direnvrc)"
+        use_devenv "$@"
+      }
+    '';
   };
 
   home = {
@@ -38,6 +52,7 @@
       kubelogin-oidc  # Allow kubectl to authenticate via OIDC
       opentofu        # infrastructure as code, open-source Terraform fork (command: tofu)
       terragrunt      # wrapper around OpenTofu/Terraform for multi-environment setups
+      devenv          # per-project dev environments (devenv.nix); its cache is set in hosts/work/default.nix
 
       # Element (Matrix). Pre-built Element plus a small wrapper that adds the
       # keyring flag (no source build)

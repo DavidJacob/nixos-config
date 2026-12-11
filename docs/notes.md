@@ -92,6 +92,26 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   `home.packages`). `readOnly = true` blocks changes to clusters; start
   `k9s --write` for a session that needs them. `~/.config/k9s/config.yaml` is
   a read-only Home Manager file, so settings changed inside k9s don't stick.
+- **devenv cache declared, not trusted-users (work):** devenv's docs suggest
+  adding yourself to `nix.settings.trusted-users` so devenv can add the caches
+  a project lists (`cachix.pull` in `devenv.yaml`). A trusted user can make the
+  root-run Nix daemon do almost anything, which doesn't suit a Fleet-managed
+  laptop. Instead `hosts/work/default.nix` adds the public
+  `devenv.cachix.org` cache with `extra-substituters` /
+  `extra-trusted-public-keys`. Other caches a project lists are skipped with a
+  warning (those parts get built locally); add them here too if needed. No
+  Cachix account needed: that's only for pushing to your own cache. devenv 2.x
+  embeds its own Nix (Cachix's fork) and talks to the Lix daemon; suspect that
+  first if store/daemon errors show up.
+- **`use devenv` stub in direnv (work):** some project `.envrc` files only say
+  `use devenv` without `eval "$(devenv direnvrc)"` first, giving
+  "use_devenv: command not found". `programs.direnv.stdlib` in
+  `home/hosts/work.nix` defines a `use_devenv` that loads devenv's real
+  functions on first use. They aren't loaded globally (e.g. as a file in
+  `~/.config/direnv/lib/`) because `_nix_direnv_preflight`, `_nix_import_env`
+  and `_nix_export_or_unset` have the same names as nix-direnv's and would
+  break `use flake` or `use devenv`. Each `.envrc` runs in its own bash, so the
+  replacement only affects projects that call `use devenv`.
 - **zellij with default settings:** enabled with `programs.zellij` in
   `home/zsh.nix` on every machine. It isn't started automatically
   (`enableZshIntegration` is off) so plain terminals stay plain. With no

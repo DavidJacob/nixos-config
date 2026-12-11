@@ -42,6 +42,18 @@
   #   netrc-file = /etc/nix/netrc
   # '';
 
+  # ---------- devenv binary cache ----------
+  # devenv (installed in home/hosts/work.nix) gets most of its pre-built
+  # packages from its own public Cachix cache. Only root or `trusted-users` may
+  # add caches, so declare this one here instead of making David a trusted user
+  # (that would be root-equivalent). `extra-` keeps cache.nixos.org as well.
+  # Public cache: no account or token needed. Key from
+  # https://cachix.org/api/v1/cache/devenv (also on https://devenv.cachix.org).
+  nix.settings = {
+    extra-substituters = [ "https://devenv.cachix.org" ];
+    extra-trusted-public-keys = [ "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=" ];
+  };
+
   # ---------- YubiKey ----------
   services.pcscd.enable = true;                            # smartcard service GnuPG uses
   environment.systemPackages = [ pkgs.yubikey-manager ];   # ykman: YubiKey settings
