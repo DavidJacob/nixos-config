@@ -26,7 +26,8 @@
   home = {
     # Personal-only apps (not on the work laptop).
     packages = with pkgs; [
-      anki   # flashcards with spaced repetition
+      anki       # flashcards with spaced repetition
+      xournalpp  # handwritten notes and PDF annotation (pen/stylus friendly)
     ];
 
     # The Home Manager release this machine was first set up with. Never change it.
