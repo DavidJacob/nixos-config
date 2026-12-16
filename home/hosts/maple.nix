@@ -20,11 +20,22 @@
     };
   };
 
+  # Anki: flashcards with spaced repetition (personal laptops only).
+  # Home Manager's module (instead of a plain package) lets Nix install add-ons:
+  # it builds Anki with the listed add-ons already inside. These can't be
+  # updated or removed from Anki's add-on menu; change this list instead.
+  programs.anki = {
+    enable = true;
+    addons = [
+      pkgs.ankiAddons.anki-connect   # local HTTP API (127.0.0.1:8765) so other apps can add/read cards
+    ];
+  };
+
   home = {
     # Personal-only apps (not on the work laptop).
     packages = with pkgs; [
-      anki       # flashcards with spaced repetition
       xournalpp  # handwritten notes and PDF annotation (pen/stylus friendly)
+      skills     # vercel-labs CLI to find and install agent skills (`skills add …`)
     ];
 
     # The Home Manager release this machine was first set up with. Never change it.

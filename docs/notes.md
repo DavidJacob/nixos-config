@@ -92,6 +92,11 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   `home.packages`). `readOnly = true` blocks changes to clusters; start
   `k9s --write` for a session that needs them. `~/.config/k9s/config.yaml` is
   a read-only Home Manager file, so settings changed inside k9s don't stick.
+- **Anki via `programs.anki`, not `home.packages` (personal):** the Home
+  Manager module builds Anki with add-ons baked in (`addons`, currently
+  AnkiConnect, which serves an HTTP API on `127.0.0.1:8765`). Add-ons added
+  this way can't be updated or removed from Anki's add-on menu; edit the list
+  in `home/hosts/{maple,macbook}.nix` instead.
 - **devenv cache declared, not trusted-users (work):** devenv's docs suggest
   adding yourself to `nix.settings.trusted-users` so devenv can add the caches
   a project lists (`cachix.pull` in `devenv.yaml`). A trusted user can make the
