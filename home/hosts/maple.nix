@@ -29,6 +29,14 @@
     addons = [
       pkgs.ankiAddons.anki-connect   # local HTTP API (127.0.0.1:8765) so other apps can add/read cards
     ];
+    # AnkiWeb login. This module makes prefs21.db read-only, so a login made in Anki
+    # is forgotten on restart; Anki reads these two files when the profile opens instead.
+    # They're plain strings (not Nix paths) so the secrets never enter the Nix store.
+    # Create both with `install -m 600`: one line each, AnkiWeb email and sync key.
+    profiles."User 1".sync = {
+      usernameFile = "/home/david/.local/share/Anki2/sync-username";
+      keyFile = "/home/david/.local/share/Anki2/sync-key";
+    };
   };
 
   home = {
