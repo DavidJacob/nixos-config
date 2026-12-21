@@ -177,7 +177,11 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   garbage collection deleted it and the wallpaper went blank (December 2026).
   `home/noctalia.nix` now links the NixOS wallpapers plus Noctalia's own
   default into this stable folder and sets `wallpaper.default.path` there, so
-  saved paths survive updates.
+  saved paths survive updates. A machine that had already saved an old store
+  path keeps using it (saved state overrides the config), so run once:
+  `noctalia msg wallpaper-set ~/.local/share/wallpapers/noctalia-wallpaper.png`
+  (or pick one in the wallpaper picker), then `noctalia msg greeter-sync` for
+  the login screen. Done on maple and work.
 - **Lid and sleep:** lid closed suspends; after 1 hour asleep it hibernates
   (swap on LVM inside LUKS, resume configured by disko). Idle: lock at 15 min,
   screens off at 15.5, suspend at 30 (`hypr/hypridle.conf`).
