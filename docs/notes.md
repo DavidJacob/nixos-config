@@ -62,33 +62,57 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
 
 ### Printing (maple)
 
-- CUPS + hplip + Avahi are in `hosts/maple/default.nix`. hplip's own tools
-  (`hp-setup`, `hp-wificonfig`, `hp-probe`) can't find the P1102w: the
-  printer reports itself as "HP LaserJet Professional P1102w", but hplip's
-  `models.dat` (3.26.6) spells the entry `hp_laserjet_professional_p_1102w`
-  (extra underscore), so the lookup fails and the printer is skipped. The
-  hpcups driver itself works (no plugin needed).
-- Fix: `hplipP1102wFix` in `hosts/maple/default.nix` adds a correctly spelled
-  copy of the entry (`postPatch`). This means hplip is compiled locally
-  instead of downloaded, a few minutes per hplip update. The build fails on
-  purpose once upstream fixes the typo; then switch back to `pkgs.hplip`.
+- **USB only.** Queue `LaserJet-USB` (also the default printer), declared
+  in `hosts/maple/default.nix` with `hardware.printers`: CUPS's `usb://`
+  backend (found by serial number) + the open-source **foo2zjs** driver
+  (`HP-LaserJet_Pro_P1102w.ppd.gz`, ZJS "z2", A4). No firmware upload is
+  needed for this model (foo2zjs's hotplug rules don't list USB ID
+  `03f0:032a`). Jobs wait in the queue while the cable is unplugged.
+- **Wi-Fi given up (2026-12-22).** The printer connected once, printed,
+  dropped by itself within ~30 min, and then couldn't reconnect even with
+  the settings re-sent (status `disabled`, 1 packet sent, 0 received). The
+  FRITZ!Box logged nothing. Its scans also missed networks at random (so the
+  earlier "can't see channel 1" theory was probably wrong). Untested guess:
+  WPA2+WPA3 mixed mode vs. its 2012 firmware.
+  - Cleanup (2026-12-22): David factory reset the printer. Read back over
+    USB afterwards: the `boogin` profile is gone, replaced by the default
+    open ad-hoc setup network `HPC694E3` (no encryption). Then its Wi-Fi
+    radio was switched off over USB (LEDM `PUT /IoMgmt/Adapters/wifi0`,
+    hplip's `adapterPowerXml_payload2`, `Power=off`, answered 200).
+  - **Don't send the printer management requests while its radio is off.**
+    The first power-off attempt (before the reset) was followed by reads
+    and a `DELETE`; the printer then dropped off USB and reconnected, and
+    hplip hung waiting for it. The final power-off was sent on its own,
+    and the printer stayed connected. To change Wi-Fi settings again,
+    factory reset it first (that turns the radio back on).
+  - **Restore network defaults (turns Wi-Fi back on):** switch the printer
+    off; hold **Cancel (X)** and **Wireless** (antenna) together; switch it
+    on and keep holding for about 10–15 s, until all lights blink together
+    (or the printer goes quiet); release. Source: HP P1100 series service
+    manual ("restore network defaults"), also given on HP's support forum.
+    Only network settings are reset, not page counts. Afterwards the
+    printer offers its open setup network `HPC694E3` and the blue light
+    flashes; that's what we saw after David's reset on 2026-12-22. Then
+    put it on Wi-Fi as described above (USB + `LedmWifi.associate` with
+    `WPA_PSK`), or switch the radio off again with only the power-off
+    request.
+  - Avahi and cups-browsed were removed with it (they were only there to
+    find the printer on the network).
+- Why not hplip: its hpcups driver fails for this printer with
+  `hplip.plugin-error` ("m_Job initialization failed with error = 48"), so
+  it needs HP's closed plugin, even though hplip's `models.dat` says
+  `plugin=0`. hplip's tools (`hp-setup`, `hp-wificonfig`, `hp-probe`) also
+  can't find the printer: it reports "HP LaserJet Professional P1102w", but
+  `models.dat` (3.26.6) spells the entry `hp_laserjet_professional_p_1102w`.
   Worth reporting upstream (HPLIP on Launchpad).
-- The printer is declared in `hardware.printers.ensurePrinters` (queue
-  `LaserJet`, `socket://192.168.178.28:9100`, A4). Its address must stay
-  reserved in the FRITZ!Box.
-- **Keep the FRITZ!Box 2.4 GHz channel off channel 1** (it's on 6). The
-  printer can't see any network on channel 1; that's also why WPS failed.
-- Wi-Fi setup (done 2026-12-22, only needed again after a printer reset):
-  `hp-wificonfig` is unusable with this printer. Every request over USB waits
-  hplip's full 60 s timeout (the GUI freezes for minutes), and it sends
-  `EncryptionType` `WPA2`, which the printer rejects with HTTP 400 (hplip
-  doesn't notice: `code == HTTP_OK or HTTP_NOCONTENT` is always true). What
-  worked: a script calling `LedmWifi.associate(dev, "wifi0", ssid,
-  "infrastructure", "WPA_PSK", key)`, the value the printer itself stores.
-- Right after setup the Wi-Fi light was off although the printer was
-  connected and reachable; it reported `inPowerSave` at the time.
-- Not tested yet: printing with Mullvad connected. If jobs hang, turn on
-  "Local network sharing" in Mullvad's settings.
+- If the printer ever needs talking to over USB again (Wi-Fi settings,
+  status): hplip's Python modules can do it through the "Marvell_EWS"
+  channel, but every request waits hplip's full 60 s timeout, the printer
+  only accepts `WPA_PSK` (not `WPA2`) as encryption type, and hplip's error
+  check never fires (`code == HTTP_OK or HTTP_NOCONTENT` is always true).
+  The patched hplip used for that is in git history (commit "Configure HP
+  printer"). The USB device belongs to `root:lp`, so this needs
+  `sudo setfacl -m u:david:rw /dev/bus/usb/<bus>/<dev>` first.
 
 ### Claude Code
 
