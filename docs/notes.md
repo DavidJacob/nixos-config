@@ -60,6 +60,36 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
 - When maple moves to a cable, the FRITZ!Box needs a new address reservation
   for the wired entry. The config needs no change.
 
+### Printing (maple)
+
+- CUPS + hplip + Avahi are in `hosts/maple/default.nix`. hplip's own tools
+  (`hp-setup`, `hp-wificonfig`, `hp-probe`) can't find the P1102w: the
+  printer reports itself as "HP LaserJet Professional P1102w", but hplip's
+  `models.dat` (3.26.6) spells the entry `hp_laserjet_professional_p_1102w`
+  (extra underscore), so the lookup fails and the printer is skipped. The
+  hpcups driver itself works (no plugin needed).
+- Fix: `hplipP1102wFix` in `hosts/maple/default.nix` adds a correctly spelled
+  copy of the entry (`postPatch`). This means hplip is compiled locally
+  instead of downloaded, a few minutes per hplip update. The build fails on
+  purpose once upstream fixes the typo; then switch back to `pkgs.hplip`.
+  Worth reporting upstream (HPLIP on Launchpad).
+- The printer is declared in `hardware.printers.ensurePrinters` (queue
+  `LaserJet`, `socket://192.168.178.28:9100`, A4). Its address must stay
+  reserved in the FRITZ!Box.
+- **Keep the FRITZ!Box 2.4 GHz channel off channel 1** (it's on 6). The
+  printer can't see any network on channel 1; that's also why WPS failed.
+- Wi-Fi setup (done 2026-12-22, only needed again after a printer reset):
+  `hp-wificonfig` is unusable with this printer. Every request over USB waits
+  hplip's full 60 s timeout (the GUI freezes for minutes), and it sends
+  `EncryptionType` `WPA2`, which the printer rejects with HTTP 400 (hplip
+  doesn't notice: `code == HTTP_OK or HTTP_NOCONTENT` is always true). What
+  worked: a script calling `LedmWifi.associate(dev, "wifi0", ssid,
+  "infrastructure", "WPA_PSK", key)`, the value the printer itself stores.
+- Right after setup the Wi-Fi light was off although the printer was
+  connected and reachable; it reported `inPowerSave` at the time.
+- Not tested yet: printing with Mullvad connected. If jobs hang, turn on
+  "Local network sharing" in Mullvad's settings.
+
 ### Claude Code
 
 - Frequent forced re-logins were seen. Likely causes: several Claude processes
