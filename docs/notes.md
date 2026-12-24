@@ -217,6 +217,13 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   FRITZ!Box (`<device>.fritz.box`), which can't host custom DNS entries like
   `home.arpa`; Avahi was skipped because the FRITZ!Box name is enough and Avahi
   would announce maple on every network the laptop joins.
+- **LocalSend port open on all machines:** `programs.localsend.openFirewall`
+  in `modules/common.nix` opens 53317 (TCP + UDP) on every network, including
+  the work laptop on public or office Wi-Fi. Accepted because LocalSend only
+  receives while the app is running and asks before accepting a file (unless
+  that's switched off in its settings). If that's too open, set
+  `openFirewall = false`: this machine then can't be found or receive files,
+  and finding other devices may only work by typing in their IP.
 - **Media drive at `/srv/media` (maple):** udiskie mounts drives under
   `/run/media/david`, which only David can open, so the `jellyfin` user
   couldn't read it. The `fileSystems` entry mounts it by UUID with `nofail` and

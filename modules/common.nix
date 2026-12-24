@@ -161,6 +161,15 @@
 
   # ---------- Apps ----------
   programs.firefox.enable = true;
+
+  # LocalSend: send files to and from phones and other computers on the same
+  # network (like AirDrop). openFirewall opens port 53317 (TCP + UDP): other
+  # devices find this one over UDP and send files over TCP. Incoming files
+  # still need accepting in the app unless you change that in its settings.
+  programs.localsend = {
+    enable = true;
+    openFirewall = true;
+  };
   programs.nix-ld.enable = true;   # lets LazyVim's Mason-downloaded tools run
 
   environment.systemPackages = with pkgs; [
