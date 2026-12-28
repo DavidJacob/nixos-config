@@ -171,6 +171,15 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   and `_nix_export_or_unset` have the same names as nix-direnv's and would
   break `use flake` or `use devenv`. Each `.envrc` runs in its own bash, so the
   replacement only affects projects that call `use devenv`.
+- **`famedly-pull` uses `--ff-only` (work):** git is set to `pull.rebase =
+  true`, which is fine for one repo but not in a loop over many: a rebase
+  conflict would leave a repo half-rebased. `--ff-only` only moves a branch
+  forward and fails cleanly if it has diverged. Repos with any local change,
+  untracked files included, are skipped so nothing in progress gets mixed in.
+  The remotes are HTTPS (gh login), so no YubiKey touches;
+  `GIT_TERMINAL_PROMPT=0` makes an expired login fail instead of waiting for
+  a password. The script lives in this repo because `~/famedly` isn't backed
+  up by git itself.
 - **zellij with default settings:** enabled with `programs.zellij` in
   `home/zsh.nix` on every machine. It isn't started automatically
   (`enableZshIntegration` is off) so plain terminals stay plain. With no

@@ -34,6 +34,7 @@ hypr/hosts/<hostname>.lua    that laptop's own screen (output, scale, position)
 nvim/                        LazyVim config
 scripts/hwinfo.sh            hardware details for a new install (run on the installer)
 scripts/update-preview.sh    `update-preview [machine]`: what a flake update would change
+scripts/famedly-pull.sh      `famedly-pull` (work only): pull every repo in ~/famedly, summarise changes
 INSTALL.md                   installing or reinstalling a machine with disko
 docs/notes.md                open items, history, reasons
 ```

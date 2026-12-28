@@ -54,6 +54,16 @@
       terragrunt      # wrapper around OpenTofu/Terraform for multi-environment setups
       devenv          # per-project dev environments (devenv.nix); its cache is set in hosts/work/default.nix
 
+      # `famedly-pull [folder]`: pull every repo in ~/famedly (fast-forward
+      # only, skips repos with local changes) and summarise what came in. See
+      # scripts/famedly-pull.sh. writeShellApplication checks it with
+      # shellcheck at build time. git comes from PATH, so it uses your normal
+      # git and its gh login for the HTTPS remotes.
+      (writeShellApplication {
+        name = "famedly-pull";
+        text = builtins.readFile ../../scripts/famedly-pull.sh;
+      })
+
       # Element (Matrix). Pre-built Element plus a small wrapper that adds the
       # keyring flag (no source build)
       (pkgs.symlinkJoin {
