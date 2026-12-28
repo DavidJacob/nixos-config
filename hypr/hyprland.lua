@@ -100,9 +100,9 @@ hl.workspace_rule({ workspace = "5", monitor = rightDell })
 -- to it. Add "silent" (e.g. workspace = "3 silent") to open without switching.
 -- Find a program's class with: hyprctl clients | grep class
 hl.window_rule({
-  name = "element-on-workspace-2",
+  name = "element-on-workspace-1",
   match = { class = "^([Ee]lement|element-desktop)$" },
-  workspace = "2",
+  workspace = "1",
 })
 
 hl.window_rule({
