@@ -54,6 +54,30 @@
     extra-trusted-public-keys = [ "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=" ];
   };
 
+  # ---------- Docker ----------
+  # Needed by famedly-platform, whose local cluster is kind (Kubernetes inside
+  # Docker containers) driven by Tilt. Podman and rootless Docker were skipped:
+  # kind's support there is experimental, and the platform binds ports 80/443.
+  virtualisation.docker = {
+    enable = true;
+    # Weekly `docker system prune`: removes stopped containers, unused networks
+    # and dangling images. Limited to things older than a week, and never kind's
+    # cluster containers: a stopped kind cluster would otherwise be deleted.
+    # Volumes are never touched.
+    autoPrune = {
+      enable = true;
+      flags = [
+        "--filter" "until=168h"
+        "--filter" "label!=io.x-k8s.kind.cluster"
+      ];
+    };
+  };
+  # The docker group lets you use docker (and kind/Tilt) without sudo. Note:
+  # that's effectively root access, since a container can mount `/`. Accepted
+  # because the platform tooling needs it. Takes effect after logging in again.
+  # (Added to the groups set in modules/common.nix; NixOS merges the lists.)
+  users.users.david.extraGroups = [ "docker" ];
+
   # ---------- YubiKey ----------
   services.pcscd.enable = true;                            # smartcard service GnuPG uses
   environment.systemPackages = [ pkgs.yubikey-manager ];   # ykman: YubiKey settings

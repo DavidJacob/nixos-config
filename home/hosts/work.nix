@@ -1,5 +1,5 @@
 # home/hosts/work.nix: David's home on the Famedly work laptop
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [ ../common.nix ];
@@ -53,6 +53,7 @@
       opentofu        # infrastructure as code, open-source Terraform fork (command: tofu)
       terragrunt      # wrapper around OpenTofu/Terraform for multi-environment setups
       devenv          # per-project dev environments (devenv.nix); its cache is set in hosts/work/default.nix
+      docker-credential-helpers  # docker-credential-secretservice: `docker login` passwords go to GNOME Keyring
 
       # `famedly-pull [folder]`: pull every repo in ~/famedly (fast-forward
       # only, skips repos with local changes) and summarise what came in. See
@@ -75,6 +76,22 @@
         '';
       })
     ];
+
+    # Docker registry logins: famedly-platform requires a credential store
+    # (`credsStore`) so `docker login` keeps passwords in GNOME Keyring instead
+    # of in ~/.docker/config.json. `docker login` writes that file itself, so it
+    # can't be a read-only Home Manager link. Instead, on rebuild, create it
+    # with credsStore only if it doesn't exist yet; an existing file is left
+    # alone, with a warning if it has no credsStore.
+    activation.dockerCredsStore = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      docker_config="$HOME/.docker/config.json"
+      if [[ ! -e "$docker_config" ]]; then
+        run mkdir -p -m 700 "$HOME/.docker"
+        run install -m 600 ${pkgs.writeText "docker-config.json" (builtins.toJSON { credsStore = "secretservice"; })} "$docker_config"
+      elif ! grep -q '"credsStore"' "$docker_config"; then
+        warnEcho "$docker_config has no credsStore; add \"credsStore\": \"secretservice\" (famedly-platform needs it)"
+      fi
+    '';
 
     # The Home Manager release this machine was first set up with. Never change it.
     stateVersion = "26.11";

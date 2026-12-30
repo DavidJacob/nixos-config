@@ -171,6 +171,18 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   and `_nix_export_or_unset` have the same names as nix-direnv's and would
   break `use flake` or `use devenv`. Each `.envrc` runs in its own bash, so the
   replacement only affects projects that call `use devenv`.
+- **Docker on work (rootful, docker group):** famedly-platform needs Docker:
+  its local cluster is kind + Tilt, with Envoy on ports 80/443. Podman
+  (kind support experimental) and rootless Docker (ports below 1024, Cilium)
+  were skipped. Being in the `docker` group is effectively root, accepted
+  because kind/Tilt need sudo-free docker (the opposite call to devenv's
+  `trusted-users`, which had a clean alternative). Registry logins: the
+  platform refuses plaintext credentials, so `credsStore` is `secretservice`
+  (GNOME Keyring, via `docker-credential-helpers`). `~/.docker/config.json`
+  is created by a Home Manager activation step only if missing, because
+  `docker login` must be able to write it. `autoPrune` runs weekly with
+  `until=168h` and `label!=io.x-k8s.kind.cluster`, so stopped kind clusters
+  aren't deleted.
 - **`famedly-pull` uses `--ff-only` (work):** git is set to `pull.rebase =
   true`, which is fine for one repo but not in a loop over many: a rebase
   conflict would leave a repo half-rebased. `--ff-only` only moves a branch
