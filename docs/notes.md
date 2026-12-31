@@ -310,6 +310,15 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   CodeCompanion folds from the start of the whole reply, so explanations
   written before a command got folded too (`zo` to read them). Thinking is
   now left unfolded (`nvim/lua/plugins/codecompanion.lua`).
+- **`<leader>ar` CodeCompanion resume:** opens a new chat and runs `/resume`
+  once the chat fires `CodeCompanionACPConnected` (`/resume` needs the
+  connection and only works before the first message). You still pick the
+  session and press Enter: loading one directly would mean copying
+  CodeCompanion's private loading code, which can change with any update.
+  It uses `codecompanion.interactions.chat.slash_commands.run` and
+  `config.interactions.chat.slash_commands.resume`; if the key stops working
+  after `:Lazy update`, check those names first
+  (`nvim/lua/config/keymaps.lua`).
 - **Mason plus Nix in Neovim:** Mason's builds of lua_ls and marksman need
   libraries NixOS doesn't have, so those come from Nix (`mason = false`);
   everything else stays with Mason, made to work by nix-ld and the toolchains

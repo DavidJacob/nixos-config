@@ -32,3 +32,27 @@ vim.keymap.set("n", "<leader>se", function()
     end,
   })
 end, { desc = "Emoji (copy)" })
+
+-- CodeCompanion: open a new chat and show the /resume picker straight away, to
+-- continue one of Claude Code's earlier sessions (pick one, then Enter).
+-- /resume only works before the first message, and only once the chat's
+-- connection to Claude Code is ready (a few seconds after it opens; the chat
+-- then fires CodeCompanionACPConnected). So: listen for that event once, open
+-- the chat, and run /resume in it when the event arrives.
+vim.keymap.set("n", "<leader>ar", function()
+  vim.api.nvim_create_autocmd("User", {
+    pattern = "CodeCompanionACPConnected",
+    once = true,
+    callback = function(ev)
+      local chat = require("codecompanion").buf_get_chat(ev.data.bufnr)
+      if not chat then
+        return
+      end
+      require("codecompanion.interactions.chat.slash_commands").run({
+        label = "resume",
+        config = require("codecompanion.config").interactions.chat.slash_commands.resume,
+      }, chat)
+    end,
+  })
+  vim.cmd("CodeCompanionChat")
+end, { desc = "CodeCompanion: new chat + resume session" })
