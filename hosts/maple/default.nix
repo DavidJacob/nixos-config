@@ -65,9 +65,57 @@
     '';
   };
 
-  # Only port 80 is opened; Jellyfin's own port 8096 stays closed to the
-  # network, so everything goes through Caddy.
-  networking.firewall.allowedTCPPorts = [ 80 ];
+  # Ports opened to the network:
+  #   80:  Caddy, i.e. Jellyfin (its own port 8096 stays closed, so
+  #        everything goes through Caddy)
+  #   445: Samba, the network share below
+  networking.firewall.allowedTCPPorts = [ 80 445 ];
+
+  # ---------- Network share for the media drive (Samba) ----------
+  # Shares /srv/media as `media`, so the Mac that rips DVDs/Blu-rays can save
+  # into Movies/ and TV/ directly (Finder: smb://192.168.178.22/media).
+  # Samba is the standard Windows/macOS file-sharing protocol (SMB).
+  # Login is David's user with a separate Samba password, set once on maple
+  # with `sudo smbpasswd -a david` (stored in /var/lib/samba, not in Nix).
+  services.samba = {
+    enable = true;
+    # nmbd answers old Windows "network neighbourhood" name lookups; macOS
+    # doesn't need it, so it's off and its ports (137/138) stay closed.
+    nmbd.enable = false;
+    settings = {
+      global = {
+        "server string" = "maple";
+        # Only answer computers on the home network (FRITZ!Box range) and
+        # maple itself, even when maple is on another Wi-Fi.
+        "hosts allow" = "192.168.178. 127.0.0.1";
+        "hosts deny" = "0.0.0.0/0";
+        "map to guest" = "never";     # no anonymous access, login required
+        # Makes macOS work well with Samba: Finder metadata is stored in
+        # extended attributes instead of extra "._name" files.
+        "vfs objects" = "catia fruit streams_xattr";
+        "fruit:metadata" = "stream";
+        "fruit:model" = "MacSamba";
+        "fruit:posix_rename" = "yes";
+        "fruit:wipe_intentionally_left_blank_rfork" = "yes";
+        "fruit:delete_empty_adfiles" = "yes";
+      };
+      media = {
+        path = "/srv/media";
+        "valid users" = "david";      # only David may log in
+        "read only" = "no";
+        browseable = "yes";
+        # New files belong to David and are readable by Jellyfin (which runs
+        # as its own user and only needs to read).
+        "force user" = "david";
+        "create mask" = "0644";
+        "directory mask" = "0755";
+        # Finder drops a hidden .DS_Store into every folder it opens; keep
+        # those off the drive so the media folders stay clean.
+        "veto files" = "/.DS_Store/";
+        "delete veto files" = "yes";
+      };
+    };
+  };
 
   # ---------- Printing (HP LaserJet P1102w over USB) ----------
   # CUPS is the Linux print system: apps send jobs to it, and it translates

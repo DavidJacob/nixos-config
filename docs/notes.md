@@ -231,7 +231,8 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   system has to set up.
 - **Jellyfin behind Caddy (maple):** Caddy listens on port 80 for any name or
   IP (`http://`) and forwards to Jellyfin on 8096, so `http://maple.fritz.box`
-  works without a port. Only port 80 is open in the firewall. A catch-all was
+  works without a port. Port 80 is open in the firewall, 8096 isn't (445 is
+  open for the Samba share, see below). A catch-all was
   chosen over a list of names so the address keeps working when maple moves
   from Wi-Fi to a cable (new IP). Plain HTTP is fine on the home network; Let's
   Encrypt can't issue certificates for local names. The name comes from the
@@ -253,6 +254,30 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   transcoding and scheduled tasks live in `/var/lib/jellyfin`, not in Nix. The
   scheduled library scan is meant to be turned off there, because the drive
   isn't always plugged in.
+- **Samba share `media` (maple):** DVDs/Blu-rays are ripped on David's Mac
+  (macOS 13); the share lets the Mac save straight into
+  `/srv/media/Movies` and `TV/` instead of LocalSend + moving files.
+  - Mac connects to `smb://192.168.178.22/media` (maple's reserved IPv4),
+    not `maple.fritz.box`: that name also resolves to IPv6 addresses
+    (including the provider's changing prefix), which `hosts allow`
+    (`192.168.178.` + localhost) would reject. Limiting by address keeps the
+    share closed when the laptop is on other Wi-Fi networks, even though
+    port 445 is open everywhere.
+  - Only port 445 is opened; `nmbd` (NetBIOS, ports 137/138) is off, since
+    macOS doesn't need it. No Avahi, for the same reason as above, so the
+    share doesn't appear in Finder's sidebar by itself; connect once with
+    Cmd+K and add it to Login Items.
+  - Login: user `david` with a separate Samba password
+    (`sudo smbpasswd -a david`, stored in `/var/lib/samba`, not in Nix).
+    `force user = david`, masks 0644/0755, so Jellyfin can read new files.
+  - `fruit` + `streams_xattr`: Samba's macOS-compatibility modules; Finder
+    metadata goes into extended attributes instead of `._*` files.
+    `.DS_Store` files are vetoed.
+  - Rip to the Mac's disk first, then copy: a rip written straight to the
+    share is lost if Wi-Fi drops or maple sleeps mid-rip.
+  - New files show up in Jellyfin via the per-library "real-time
+    monitoring" option (or a manual library scan), set in Jellyfin's
+    dashboard.
 - **Wallpapers at `~/.local/share/wallpapers`:** Noctalia saves the chosen
   wallpaper as a full path in `~/.local/state/noctalia/settings.toml`. That
   used to be a `/nix/store/…noctalia-5.4.1…` path. After the update to 5.6.0,
