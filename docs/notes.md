@@ -183,6 +183,12 @@ Rules for working in the repo are in `AGENTS.md`; this file is the history.
   `docker login` must be able to write it. `autoPrune` runs weekly with
   `until=168h` and `label!=io.x-k8s.kind.cluster`, so stopped kind clusters
   aren't deleted.
+- **Ctrl+F repo picker (work):** a zsh widget in `home/hosts/work.nix`
+  (`programs.zsh.initContent`, merged with `home/zsh.nix`). It types
+  `cd ~/famedly/<repo> && nvim` and runs it instead of starting nvim directly,
+  so the command is in history and direnv's `cd` hook loads devenv
+  environments before nvim starts. Ctrl+F was zsh's "cursor right" (same as
+  →), so nothing is lost; → still accepts autosuggestions.
 - **`famedly-pull` uses `--ff-only` (work):** git is set to `pull.rebase =
   true`, which is fine for one repo but not in a loop over many: a rebase
   conflict would leave a repo half-rebased. `--ff-only` only moves a branch

@@ -24,6 +24,33 @@
       };
     };
 
+    # Ctrl+F: fuzzy-pick a git repo in ~/famedly, then cd into it and open nvim.
+    # Works like fzf's Ctrl+R / Ctrl+T (set up in home/zsh.nix). The preview
+    # shows the repo's latest commits. It runs a normal `cd … && nvim` command
+    # line, so it lands in your history and direnv loads the repo's
+    # environment (e.g. devenv) before nvim starts. After quitting nvim you're
+    # still in the repo folder. Replaces zsh's default Ctrl+F (cursor one
+    # character right, same as →); → still accepts autosuggestions.
+    zsh.initContent = ''
+      famedly-repo-widget() {
+        local dir repo
+        repo="$(
+          for dir in ~/famedly/*(/N); do              # (/N): folders only, none is fine
+            [[ -e "$dir/.git" ]] && print -r -- "''${dir:t}"   # :t = folder name only
+          done | fzf --height=40% --reverse --prompt='famedly> ' \
+            --preview='git -C ~/famedly/{} log --oneline --color=always -15'
+        )"
+        if [[ -z "$repo" ]]; then   # Esc or Ctrl+C: nothing picked
+          zle reset-prompt
+          return
+        fi
+        BUFFER="cd ~/famedly/''${(q)repo} && nvim"   # (q): quote odd characters
+        zle accept-line
+      }
+      zle -N famedly-repo-widget
+      bindkey '^F' famedly-repo-widget
+    '';
+
     # Make `use devenv` work in any project's .envrc. devenv's direnv functions
     # come from `devenv direnvrc`; projects made by `devenv init` load them in
     # their own .envrc, but some only say `use devenv`. They aren't loaded for
